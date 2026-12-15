@@ -21,7 +21,7 @@ function openDb(): Promise<IDBDatabase> {
   });
 }
 
-async function withStore<T>(name: string, mode: IDBTransactionMode, run: (store: IDBObjectStore) => IDBRequest<T>): Promise<T> {
+async function withStore<T = any>(name: string, mode: IDBTransactionMode, run: (store: IDBObjectStore) => IDBRequest<any>): Promise<T> {
   const db = await openDb();
   return new Promise((resolve, reject) => {
     const tx = db.transaction(name, mode);
@@ -37,7 +37,6 @@ const parseRecord = (record: unknown) => {
   if (typeof record !== 'string') throw new Error('Expected a JSON record.');
   return JSON.parse(record) as Record<string, any>;
 };
-const asRecord = (value: unknown) => value as Record<string, any>;
 const all = (store: string) => withStore<any[]>(store, 'readonly', s => s.getAll());
 
 async function browserProviderGet(provider: string, path: string): Promise<Fetched> {
