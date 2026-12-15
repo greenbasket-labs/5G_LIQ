@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { invoke } from '@tauri-apps/api/core';
+import { invoke } from './platform/invoke';
 import Chart, { ENGINE_COLOR, ENGINE_LABEL, HPE_COLOR, LPE_COLOR, SWEEP_COLOR, type HistoricalForecastSnapshot } from './components/Chart';
 import SettingsModal from './components/Settings';
 import LpeBadge from './components/LpeBadge';
