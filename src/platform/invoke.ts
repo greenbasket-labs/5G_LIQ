@@ -3,7 +3,7 @@ import { invoke as nativeInvoke } from '@tauri-apps/api/core';
 type Args = Record<string, unknown>;
 type Fetched = { status: number; ms: number; authenticated: boolean; body: string };
 
-const isDesktop = () => typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
+export const isDesktopPlatform = () => typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
 const DB_NAME = 'sld-browser-history';
 const DB_VERSION = 1;
 
@@ -89,7 +89,17 @@ async function browserInvoke<T>(command: string, args: Args): Promise<T> {
     }
     case 'lpe_save': {
       const record = parseRecord(args.record);
-      return await withStore<number>('predictions', 'readwrite', s => s.add(record)) as T;
+      const db = await openDb();
+      return await new Promise<T>((resolve, reject) => {
+        const tx = db.transaction('predictions', 'readwrite');
+        const store = tx.objectStore('predictions');
+        const req = store.add(record);
+        req.onsuccess = () => { record.id = Number(req.result); store.put(record); };
+        req.onerror = () => reject(req.error ?? new Error('Could not save prediction.'));
+        tx.oncomplete = () => { db.close(); resolve(record.id as T); };
+        tx.onerror = () => reject(tx.error ?? new Error('Could not save prediction.'));
+        tx.onabort = () => reject(tx.error ?? new Error('Prediction save was aborted.'));
+      });
     }
     case 'lpe_update': {
       const record = parseRecord(args.record);
@@ -124,5 +134,5 @@ async function browserInvoke<T>(command: string, args: Args): Promise<T> {
 
 /** Uses the original Tauri commands on desktop and browser-native storage/proxy adapters on the web. */
 export function invoke<T>(command: string, args: Args = {}): Promise<T> {
-  return isDesktop() ? nativeInvoke<T>(command, args) : browserInvoke<T>(command, args);
+  return isDesktopPlatform() ? nativeInvoke<T>(command, args) : browserInvoke<T>(command, args);
 }
