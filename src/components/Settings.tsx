@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { invoke } from '@tauri-apps/api/core';
+import { invoke } from '../platform/invoke';
 import { HUNTER_DEFAULTS, type HunterParams } from '../engines/hunter';
 import { TRADER_MIND_DEFAULTS, type TraderMindParams } from '../engines/tradermind';
 import { PROVIDER_NAMES, testConnection, type ProviderId } from '../providers';
