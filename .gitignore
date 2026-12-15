@@ -1,0 +1,38 @@
+node_modules
+dist
+src-tauri/target
+src-tauri/gen
+
+# Secrets and local environment files
+.env
+.env.*
+!.env.example
+
+# Local databases and database backups
+*.db
+*.sqlite
+*.sqlite3
+*.db-wal
+*.db-shm
+
+# Logs and temporary files
+*.log
+*.tmp
+*.temp
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor and temporary backup files
+*.swp
+*.swo
+
+# Local backup and nested source archive
+Chart.tsx.before-visibility-fix
+S5-Run-100-SOURCE.zip
+
+# Exclude source backup copies
+*.bak
+*.before-*
