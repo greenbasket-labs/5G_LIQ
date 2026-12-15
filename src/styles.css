@@ -143,3 +143,36 @@ textarea { width: 100%; min-height: 150px; resize: vertical; font-family: "Casca
 .s5-tablewrap table { min-width:780px; }
 @media(max-width:900px){.s5-rulegrid{grid-template-columns:repeat(2,minmax(0,1fr));}.s5-head{display:block}.s5-actions{margin:8px 0}}
 @media print { .bar,.status,.s5-controls,.s5-actions { display:none!important; } .s5lab { overflow:visible; } .s5-panel { break-inside:avoid; } }
+
+/* Android/mobile browser layout: preserve every panel and chart layer, reflow rather than hide. */
+@media (max-width: 700px) {
+  html, body, #root { min-height: 100%; height: auto; }
+  .app { min-height: 100dvh; height: auto; display: flex; flex-direction: column; }
+  .bar { flex-wrap: wrap; align-items: stretch; gap: 7px; padding: 9px; }
+  .bar h1 { flex: 1 0 100%; margin: 0 0 2px; }
+  .bar .addr { flex: 1 1 100%; min-width: 0; min-height: 42px; font-size: 14px; }
+  .bar select, .bar .seg, .bar > button { flex: 1 1 auto; min-height: 40px; }
+  .bar .scan { flex: 1 0 100%; min-height: 44px; }
+  .main { display: flex; flex-direction: column; min-height: 0; }
+  .chartwrap { min-height: 58dvh; min-height: 460px; }
+  .toggles { gap: 6px; padding: 7px; }
+  .toggle { flex: 1 1 calc(50% - 6px); justify-content: space-between; min-height: 36px; padding: 6px 8px; font-size: 12px; }
+  .forecast-controls { flex: 1 0 100%; }
+  .forecast-toggle { flex: 1 1 100%; justify-content: space-between; }
+  .side { overflow: visible; border-left: 0; border-top: 1px solid var(--line); padding: 12px 10px; }
+  .side .list { max-height: 32vh; }
+  .status { white-space: normal; overflow-wrap: anywhere; line-height: 1.4; }
+  .sheet { width: 96vw; max-height: 94dvh; padding: 12px; }
+  .sheet .row { flex-wrap: wrap; }
+  .sheet .row input { flex: 1 1 100%; min-width: 0; }
+  .enginegrid { grid-template-columns: 1fr; gap: 14px; }
+  .hist { min-width: 680px; }
+  .sheet:has(.hist) { overflow-x: auto; }
+  .s5lab { padding: 10px; }
+  .s5-rulegrid { grid-template-columns: 1fr 1fr; }
+  .s5-filelist > div { grid-template-columns: 1fr; }
+}
+@media (max-width: 380px) {
+  .bar select, .bar .seg, .bar > button { flex-basis: calc(50% - 7px); }
+  .s5-rulegrid { grid-template-columns: 1fr; }
+}
