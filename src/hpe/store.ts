@@ -1,4 +1,4 @@
-import { invoke } from '@tauri-apps/api/core';
+import { invoke } from '../platform/invoke';
 import type { HunterParams } from '../engines/hunter';
 import type { TraderMindParams } from '../engines/tradermind';
 import type { Candle, Detection } from '../engines/types';
