@@ -1,4 +1,4 @@
-import { invoke } from '@tauri-apps/api/core';
+import { invoke } from '../platform/invoke';
 import type { Candle } from '../engines/types';
 import { TF_SECONDS, type Timeframe } from '../series';
 import { errorMessage, parseDexPaprikaCandles, parseGeckoCandles, pickDexPaprikaPool, pickGeckoPool } from './parse';
