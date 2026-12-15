@@ -48,8 +48,6 @@ export default {
           'content-type': upstream.headers.get('content-type') || 'application/json',
           'cache-control': 'no-store',
           'x-provider-authenticated': key ? 'true' : 'false',
-          'access-control-allow-origin': incoming.origin,
-          'vary': 'Origin',
         },
       });
     }
