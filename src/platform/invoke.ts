@@ -121,7 +121,17 @@ async function browserInvoke<T>(command: string, args: Args): Promise<T> {
       return (await all('predictions')).sort((a, b) => b.id - a.id).slice(0, 2000) as T;
     case 'hpe_save_study': {
       const record = parseRecord(args.record);
-      return await withStore<number>('studies', 'readwrite', s => s.add(record)) as T;
+      const db = await openDb();
+      return await new Promise<T>((resolve, reject) => {
+        const tx = db.transaction('studies', 'readwrite');
+        const store = tx.objectStore('studies');
+        const req = store.add(record);
+        req.onsuccess = () => { record.id = Number(req.result); store.put(record); };
+        req.onerror = () => reject(req.error ?? new Error('Could not save HPE study.'));
+        tx.oncomplete = () => { db.close(); resolve(record.id as T); };
+        tx.onerror = () => reject(tx.error ?? new Error('Could not save HPE study.'));
+        tx.onabort = () => reject(tx.error ?? new Error('HPE study save was aborted.'));
+      });
     }
     case 'hpe_latest_study': {
       const rows = await all('studies');
