@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { invoke } from '../platform/invoke';
+import { invoke, isDesktopPlatform } from '../platform/invoke';
 import { HUNTER_DEFAULTS, type HunterParams } from '../engines/hunter';
 import { TRADER_MIND_DEFAULTS, type TraderMindParams } from '../engines/tradermind';
 import { PROVIDER_NAMES, testConnection, type ProviderId } from '../providers';
@@ -49,6 +49,26 @@ function CredentialRow({ provider }: { provider: ProviderId }) {
   );
 }
 
+function BrowserProviderRow({ provider }: { provider: ProviderId }) {
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const test = async () => {
+    setBusy(true); setMsg(null);
+    try {
+      const r = await testConnection(provider);
+      setMsg(r.status >= 200 && r.status < 300
+        ? { ok: true, text: `Connected in ${r.ms} ms (${r.authenticated ? 'Worker key' : 'public access'}).` }
+        : { ok: false, text: `Failed: HTTP ${r.status}. ${r.body.slice(0, 160)}` });
+    } catch (e) { setMsg({ ok: false, text: String(e) }); }
+    setBusy(false);
+  };
+  return <div className="cred">
+    <div className="credhead"><strong>{PROVIDER_NAMES[provider]}</strong></div>
+    <button onClick={test} disabled={busy}>{busy ? 'Testing…' : 'Test connection'}</button>
+    {msg && <p className={msg.ok ? 'ok' : 'err'}>{msg.text}</p>}
+  </div>;
+}
+
 function NumField({ label, value, step, onChange }: { label: string; value: number; step: number; onChange: (v: number) => void }) {
   return <label className="num"><span>{label}</span><input type="number" step={step} value={value} onChange={(e) => onChange(Number(e.target.value))} /></label>;
 }
@@ -78,8 +98,13 @@ export default function SettingsModal({ settings, onChange, onClose }: { setting
 
         <section>
           <h3>Credentials</h3>
-          <p className="hint">Keys are held by Windows Credential Manager and used only by the app's backend. They are never written to the history database or to settings files.</p>
-          {providers.map((p) => <CredentialRow key={p} provider={p} />)}
+          {isDesktopPlatform() ? <>
+            <p className="hint">Keys are held by Windows Credential Manager and used only by the app's backend. They are never written to the history database or to settings files.</p>
+            {providers.map((p) => <CredentialRow key={p} provider={p} />)}
+          </> : <>
+            <p className="hint">In the browser version, provider keys are not stored on this device by the app. Optional keys must be configured as private Cloudflare Worker secrets. Public provider access can be tested below.</p>
+            {providers.map((p) => <BrowserProviderRow key={p} provider={p} />)}
+          </>}
         </section>
 
         <section>
