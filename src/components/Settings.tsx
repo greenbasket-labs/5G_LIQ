@@ -102,7 +102,7 @@ export default function SettingsModal({ settings, onChange, onClose }: { setting
             <p className="hint">Keys are held by Windows Credential Manager and used only by the app's backend. They are never written to the history database or to settings files.</p>
             {providers.map((p) => <CredentialRow key={p} provider={p} />)}
           </> : <>
-            <p className="hint">In the browser version, provider keys are not stored on this device by the app. Optional keys must be configured as private Cloudflare Worker secrets. Public provider access can be tested below.</p>
+            <p className="hint">In the browser version, provider keys are not stored on this device by the app. Optional keys must be configured as private Cloudflare Pages environment secrets. Public provider access can be tested below.</p>
             {providers.map((p) => <BrowserProviderRow key={p} provider={p} />)}
           </>}
         </section>
