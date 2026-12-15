@@ -1,4 +1,4 @@
-import { invoke } from '@tauri-apps/api/core';
+import { invoke } from '../platform/invoke';
 import type { Candle, Detection } from '../engines/types';
 import { buildProjection, evaluate, LPE_DEFAULTS, type LpeParams, type Prediction } from './lpe';
 
